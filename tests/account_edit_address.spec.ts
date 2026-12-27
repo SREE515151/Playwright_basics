@@ -9,7 +9,7 @@ test('Login into page', async({page})=>{
     const loginButton = page.locator("button[name = 'login']")
 
     const editAddress = page.locator('li').filter({ hasText: 'Address' }).first()
-    const Add_address = page.locator("a").filter({hasText: 'Add Billing address'})
+    const Add_address = page.locator("a[href*='edit-address/billing']")
 
     const first_name = page.locator("#billing_first_name")
     const last_name = page.locator("#billing_last_name")
@@ -21,6 +21,10 @@ test('Login into page', async({page})=>{
     const email = page.locator("#billing_email")
 
     const savebutton = page.locator("button[name='save_address']")
+
+    const verifybillingAdd = page.locator(".woocommerce-message")
+    const firstBillingparent = page.locator(".woocommerce-Address")
+    const HouseBilling = firstBillingparent.locator("address")
 
 
     await username.fill("volek79429")
@@ -62,7 +66,10 @@ test('Login into page', async({page})=>{
     await expect(email).toHaveValue("hyderabadperson1@gmail.com")
 
     await savebutton.click();
-
+    
+    await expect(verifybillingAdd).toContainText("Address changed successfully")
+    await expect(HouseBilling).toContainText("Ram Mandir")
+    
 
 
 })
