@@ -1,0 +1,30 @@
+import { test, expect } from '@playwright/test';
+
+test('test', async ({ page }) => {
+  await page.goto('https://qa-cart.com/');
+  await page.getByRole('textbox', { name: 'Username or email address' }).click();
+  await page.getByRole('textbox', { name: 'Username or email address' }).fill('volek79429');
+  await page.getByRole('textbox', { name: 'Password  Required' }).click();
+  await page.getByRole('textbox', { name: 'Password  Required' }).fill('GitHubAnuradha@1997');
+  await page.getByRole('button', { name: 'Log in' }).click();
+  await page.getByRole('link', { name: 'Address', exact: true }).click();
+  await page.getByRole('link', { name: 'Edit Billing address' }).click();
+  await page.getByRole('textbox', { name: 'First name' }).click();
+  await page.getByRole('textbox', { name: 'First name' }).fill('Lakshmana');
+  await page.getByRole('textbox', { name: 'Last name' }).click();
+  await page.getByRole('textbox', { name: 'Last name' }).fill('Ram Ram');
+  await page.getByRole('option', { name: 'India', exact: true }).click();
+  await page.getByRole('textbox', { name: 'Street address' }).click();
+  await page.getByRole('textbox', { name: 'Street address' }).fill('Ram Mandir temple');
+  await page.getByRole('textbox', { name: 'Apartment, suite, unit, etc' }).click();
+  await page.getByRole('textbox', { name: 'Apartment, suite, unit, etc' }).fill('Main Ayodhya');
+  await page.getByRole('textbox', { name: 'Town / City' }).click();
+  await page.getByRole('option', { name: 'Andhra Pradesh' }).click();
+  await page.getByRole('textbox', { name: 'PIN Code' }).fill('544326');
+  await page.getByRole('textbox', { name: 'Phone (optional)' }).fill('+91 9999222334');
+  await page.getByRole('textbox', { name: 'Email address' }).fill('hyderabadperson3@gmail.com');
+  await page.getByRole('button', { name: 'Save address' }).click();
+  await expect(page.getByText('Address changed successfully.')).toBeVisible();
+  await page.getByText('Lakshmana Ram RamRam Mandir').click();
+  await expect(page.getByText('Lakshmana Ram RamRam Mandir')).toBeVisible();
+});

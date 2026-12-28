@@ -73,7 +73,7 @@ test('Login into page', async({page})=>{
 
     await savebutton.click();
     //await page.pause()
-    await expect(verifybillingAdd).toContainText("Address changed successfully")
+    await expect(verifybillingAdd).toBeVisible();
     await expect(HouseBilling).toContainText("Ram Mandir")
     
 
