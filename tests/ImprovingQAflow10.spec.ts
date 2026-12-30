@@ -25,8 +25,13 @@ test.beforeEach('Inital test runs', async({page})=>{
   await page.getByRole('button', { name: 'Log in' }).click();
 })
 
-test.afterEach('After test', async()=>{
-  console.log('Test Execution Completed')
+test.afterEach('After test', async({page})=>{
+  await test.step('Logout', async()=>{
+      await page.getByRole('navigation', {name:'Account pages'}).getByRole('link', {name: /Log out/i}).click()
+
+      console.log('Test Execution Completed')
+    })
+  
 })
 //Two hooks to reuse methods for all tests
 
@@ -112,12 +117,26 @@ test('DemoShop  @smoke @regression @checkout', async ({ page }) => {
   // await page.getByRole('link', { name: 'View Shopping Cart, 1 item' }).click();
   // await expect(page.getByRole('link', { name: 'Proceed to checkout' })).toBeVisible();
   // await expect(page.getByText('Pulses From Organic Farm', { exact: true })).toBeVisible();
-  await page.getByRole('link', { name: 'Proceed to checkout' }).click();
+  
   })
 
   await test.step('checkOut_to_cart', async()=>{ 
+  const checkOutButton = page.getByRole('link', { name: /Proceed to checkout/i })
+  await expect(checkOutButton).toBeEnabled();
+  await Promise.all([
+    page.waitForURL(/checkout/),
+    checkOutButton.click()
+  ])
   await expect(page.getByRole('heading', { name: 'Checkout' })).toBeVisible();
-  await page.getByRole('button', { name: 'Place order' }).click();
+
+  const placeOrderButton = page.getByRole('button', { name: /Place order/i })
+  await expect(placeOrderButton).toBeEnabled();
+  await Promise.all([
+    page.waitForURL(/order-received/),
+    placeOrderButton.click()
+  ])
+
+  await page.waitForLoadState('domcontentloaded')
   await expect(page.getByText('Thank you. Your order has')).toBeVisible();
 
   })
@@ -126,19 +145,42 @@ test('DemoShop  @smoke @regression @checkout', async ({ page }) => {
     orderID = await page.getByRole('listitem').filter({hasText:'Order number:'}).locator('strong').textContent() || undefined
     expect(orderID,'OderID could not read from page').toBeTruthy()
     console.log(orderID);
-  await expect(page.getByRole('strong').filter({ hasText: '$' }).locator('bdi')).toBeVisible();
+    await expect(page.getByRole('strong').filter({ hasText: '$' }).locator('bdi')).toBeVisible();
   })
 
   await test.step('check OrderID', async()=>{
-    //const orderID = page.getByRole()
-    await page.getByRole('link',{name: 'My account'}).click();
     
-    await page.getByRole('link', {name:'Orders', exact : true}).click();
+    const myAccount = page.getByRole('link',{name: /My account/i})
+    await Promise.all([
+    page.waitForURL(/qa-cart.com/),
+    myAccount.click()
+    ])
+
+    const ordersPage = page.getByRole('link', {name:'Orders', exact : true})
+    await Promise.all([
+    page.waitForURL(/orders/),
+    ordersPage.click()
+    ])
+    await page.waitForLoadState('domcontentloaded')
+
     const table = page.getByRole('table');
     const tableRow = table.getByRole('row').filter({has: page.getByRole('link',{name: `View order number ${orderID}`})})
-    expect(tableRow).toBeVisible(); 
-    await page.getByRole('link', {name: `View order ${orderID}`}).click();
+    await expect(tableRow).toBeVisible(); 
+
+    const viewOrder = page.getByRole('link', {name: `View order ${orderID}`})
+    await expect(viewOrder).toBeVisible();
+    console.log(await viewOrder.getAttribute('href'));
+    await Promise.all([
+      page.waitForURL(/view-order/i),
+      viewOrder.click()
+    ])
+    await page.waitForLoadState('domcontentloaded')
     await expect(page.getByRole('heading', {name: `Order #${orderID}`})).toBeVisible(); 
+
+    await Promise.all([
+    page.waitForURL(/qa-cart.com/),
+    myAccount.click()
+    ])
   })
 })
 
