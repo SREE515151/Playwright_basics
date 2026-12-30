@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 
 test.describe('Demo_Shop_Website @product_purchase', ()=>{ 
 
+let orderID:string | undefined
 const testdata ={
   baseUrl:'https://qa-cart.com',
   user1:{
@@ -62,22 +63,26 @@ test('DemoShop  @smoke @regression @checkout', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Checkout' })).toBeVisible();
   await page.getByRole('button', { name: 'Place order' }).click();
   await expect(page.getByText('Thank you. Your order has')).toBeVisible();
+
   })
 
-  await test.step('Place_order', async()=>{ 
+  await test.step('Place_order and get orderID', async()=>{ 
+    orderID = await page.getByRole('listitem').filter({hasText:'Order number:'}).locator('strong').textContent() || undefined
+    expect(orderID,'OderID could not read from page').toBeTruthy()
+    console.log(orderID);
   await expect(page.getByRole('strong').filter({ hasText: '$' }).locator('bdi')).toBeVisible();
   })
 
-  await test.step('Capture OrderID', async()=>{
+  await test.step('check OrderID', async()=>{
     //const orderID = page.getByRole()
     await page.getByRole('link',{name: 'My account'}).click();
     
     await page.getByRole('link', {name:'Orders', exact : true}).click();
-
-    await expect(page.getByRole('link', {name: 'View order 8764'})).toBeVisible(); 
-    console.log(page.getByRole('link').allTextContents())
-    await page.getByRole('link', {name: 'View order number 8764'}).click();
-    await expect(page.getByRole('heading', {name: 'Order #'})).toBeVisible(); 
+    const table = page.getByRole('table');
+    const tableRow = table.getByRole('row').filter({has: page.getByRole('link',{name: `View order number ${orderID}`})})
+    expect(tableRow).toBeVisible(); 
+    await page.getByRole('link', {name: `View order ${orderID}`}).click();
+    await expect(page.getByRole('heading', {name: `Order #${orderID}`})).toBeVisible(); 
   })
 })
 
